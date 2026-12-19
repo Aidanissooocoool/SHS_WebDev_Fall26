@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arcade Vault | About</title>
+  <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+  <link rel="stylesheet" href="CSS/style.css">
+</head>
+<body>
+
+  <header>
+    <nav id="mainNavbar">
+      <div class="container">
+        <a class="navbar-brand" href="index.html">🎮 Arcade Vault</a>
+        <ul class="navbar-nav">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link" href="games.html">Top Games</a></li>
+          <li><a class="nav-link" href="reviews.html">Reviews</a></li>
+          <li><a class="nav-link" href="gallery.html">Gallery</a></li>
+          <li><a class="nav-link active" href="about.html">About</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="box-model-demo">
+      <h1>ℹ️ About Arcade Vault</h1>
+      <p>Created for Web Development Version 6.0 to showcase semantic HTML5, external CSS3, and responsive design.</p>
+
+      <h3 style="margin-top: 25px;">Want to submit a new high score? Fill out the form below!</h3>
+      <form style="margin-top: 15px;" onsubmit="event.preventDefault(); alert('Score submitted for verification!');">
+        <div class="form-group">
+          <label for="gamertag" class="form-label">Player Gamertag</label>
+          <input type="text" class="form-control" id="gamertag" placeholder="Enter your username" required>
+        </div>
+        <div class="form-group">
+          <label for="gameScore" class="form-label">Game &amp; Score</label>
+          <input type="text" class="form-control" id="gameScore" placeholder="e.g., Asteroid Dodger - 15,000 pts" required>
+        </div>
+        <button type="submit" class="btn">Submit Score</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 Arcade Vault | Web Development Version 6.0</p>
+    </div>
+  </footer>
+
+</body>
+</html>

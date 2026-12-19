@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arcade Vault | Top Games</title>
+  <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+  <link rel="stylesheet" href="CSS/style.css">
+</head>
+<body>
+
+  <header>
+    <nav id="mainNavbar">
+      <div class="container">
+        <a class="navbar-brand" href="index.html">🎮 Arcade Vault</a>
+        <ul class="navbar-nav">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link active" href="games.html">Top Games</a></li>
+          <li><a class="nav-link" href="reviews.html">Reviews</a></li>
+          <li><a class="nav-link" href="gallery.html">Gallery</a></li>
+          <li><a class="nav-link" href="about.html">About</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="box-model-demo">
+      <h1>🔥 Top Games</h1>
+      <p>Browse our featured arcade titles or play <strong>Asteroid Dodger</strong> below.</p>
+
+      <div class="grid-3">
+        <article class="game-card">
+          <div>
+            <h3>Asteroid Dodger</h3>
+            <p>Dodge falling meteors and survive as long as possible to top the leaderboard.</p>
+          </div>
+          <a href="#arcadeScreen" class="btn">Play Now</a>
+        </article>
+
+        <article class="game-card">
+          <div>
+            <h3>Neon Drift</h3>
+            <p>High-speed synthwave street racing with tight drift mechanics.</p>
+          </div>
+          <a href="gallery.html" class="btn btn-outline">View Controls</a>
+        </article>
+
+        <article class="game-card">
+          <div>
+            <h3>Pixel Quest</h3>
+            <p>Classic retro dungeon crawler with 99 levels and hidden loot.</p>
+          </div>
+          <a href="reviews.html" class="btn btn-outline">Read Reviews</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="arcadeScreen" class="box-model-demo" style="text-align: center;">
+      <h2>🚀 Play Asteroid Dodger</h2>
+      <p>Use <strong>Left &amp; Right Arrow Keys</strong> (or <strong>A / D</strong>) to steer!</p>
+      <div>
+        <strong style="color: #0dcaf0; font-size: 1.2rem; margin-right: 15px;">Score: <span id="scoreText">0</span></strong>
+        <button id="restartBtn" class="btn" style="padding: 6px 14px; margin-top: 0;">Restart</button>
+      </div>
+      <canvas id="gameCanvas" width="480" height="300"></canvas>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 Arcade Vault | Web Development Version 6.0</p>
+    </div>
+  </footer>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const scoreText = document.getElementById("scoreText");
+    let player = { x: 220, y: 265, w: 40, h: 18 };
+    let meteors = [];
+    let keys = {};
+    let score = 0;
+    let over = false;
+    let loopId;
+
+    document.addEventListener("keydown", e => keys[e.key] = true);
+    document.addEventListener("keyup", e => keys[e.key] = false);
+
+    function start() {
+      cancelAnimationFrame(loopId);
+      player.x = 220;
+      meteors = [];
+      score = 0;
+      over = false;
+      scoreText.textContent = 0;
+      update();
+    }
+
+    function update() {
+      if (over) {
+        ctx.fillStyle = "rgba(0,0,0,0.75)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#0dcaf0";
+        ctx.font = "bold 24px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("GAME OVER - Score: " + score, canvas.width / 2, canvas.height / 2);
+        return;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if ((keys["ArrowLeft"] || keys["a"]) && player.x > 0) player.x -= 6;
+      if ((keys["ArrowRight"] || keys["d"]) && player.x + player.w < canvas.width) player.x += 6;
+
+      ctx.fillStyle = "#0dcaf0";
+      ctx.fillRect(player.x, player.y, player.w, player.h);
+
+      if (Math.random() < 0.05) meteors.push({ x: Math.random() * (canvas.width - 20), y: -20, s: 20, v: 3 + Math.random() * 3 });
+
+      ctx.fillStyle = "#f43f5e";
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        let m = meteors[i];
+        m.y += m.v;
+        ctx.fillRect(m.x, m.y, m.s, m.s);
+        if (m.x < player.x + player.w && m.x + m.s > player.x && m.y < player.y + player.h && m.y + m.s > player.y) over = true;
+        if (m.y > canvas.height) {
+          meteors.splice(i, 1);
+          score += 10;
+          scoreText.textContent = score;
+        }
+      }
+      loopId = requestAnimationFrame(update);
+    }
+
+    document.getElementById("restartBtn").addEventListener("click", start);
+    start();
+  </script>
+</body>
+</html>
