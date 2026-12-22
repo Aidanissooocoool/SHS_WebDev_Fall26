@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>User 8 JavaScript</title>
+
+    <!-- Full Bootstrap CSS CDN -->
+    <link href="https://jsdelivr.net" rel="stylesheet">
+
+    <!-- External JavaScript File -->
+    <script src="JS/SampleJS.js"></script>
+</head>
+<body>
+
+    <div class="container mt-5">
+        <h1 class="text-center mb-4">User 8 - JavaScript Features</h1>
+
+        <!-- ROW 1: Feature 1 (Text Change) & Feature 2 (Show Date) + Feature 3 is Scrolling Tab Title -->
+        <div class="row mb-4">
+            <div class="col-md-6 text-center border p-4">
+                <p id="textChange">My name is User 8</p>
+                <button type="button" class="btn btn-primary" onclick="changeText()">Click if you like</button>
+            </div>
+            <div class="col-md-6 text-center border p-4">
+                <p id="dateDisplay">Click below to see the date and time</p>
+                <button type="button" class="btn btn-info" onclick="showDate()">Show Date</button>
+            </div>
+        </div>
+
+        <!-- ROW 2: Feature 4 (Background Color) & Feature 5 (Auto-Uppercase Input) -->
+        <div class="row mb-4">
+            <div class="col-md-6 text-center border p-4">
+                <p>Change Page Background:</p>
+                <button type="button" class="btn btn-light border" onclick="changeBgColor('lightblue')">Light Blue</button>
+                <button type="button" class="btn btn-light border" onclick="changeBgColor('white')">Reset White</button>
+            </div>
+            <div class="col-md-6 text-center border p-4">
+                <label for="fname" class="form-label">Type your name (auto-caps):</label>
+                <input type="text" id="fname" class="form-control" onkeyup="makeUppercase()" placeholder="Start typing...">
+            </div>
+        </div>
+
+        <!-- ROW 3: Feature 6 (Mouseover Box) & Feature 7 (Click Counter) -->
+        <div class="row mb-4">
+            <div class="col-md-6 text-center border p-4">
+                <div onmouseover="mouseOverBox(this)" onmouseout="mouseOutBox(this)" style="padding: 20px; background-color: #e9ecef; cursor: pointer;">
+                    Hover over me
+                </div>
+            </div>
+            <div class="col-md-6 text-center border p-4">
+                <p>Button Clicks: <span id="clickCount">0</span></p>
+                <button type="button" class="btn btn-success" onclick="countClicks()">Click Counter</button>
+            </div>
+        </div>
+
+        <!-- ROW 4: Feature 8 (Show/Hide Secret) & Feature 9 (Double-Click Alert) -->
+        <div class="row mb-4">
+            <div class="col-md-6 text-center border p-4">
+                <button type="button" class="btn btn-warning" onclick="toggleSecret()">Show/Hide Secret</button>
+                <p id="secretText" style="display: none;" class="mt-2 fw-bold">🎉 You found the hidden JavaScript message!</p>
+            </div>
+            <div class="col-md-6 text-center border p-4">
+                <p>Try double-clicking this button:</p>
+                <button type="button" class="btn btn-danger" ondblclick="doubleClickAlert()">Double-Click Me</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

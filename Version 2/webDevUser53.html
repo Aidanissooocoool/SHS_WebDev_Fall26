@@ -1,66 +1,675 @@
 <!DOCTYPE html>
 <html lang="en">
-<!--Version 2.0
-        Name:
-        Date Completed:
-    -->
-
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE WHISPERING PINES | Survival Horror</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+  body {
+    background-color: #05070a;
+    color: #d8e1e8;
+    font-family: 'Courier New', Courier, monospace;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  canvas {
+    display: block;
+    background: #040608;
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.95);
+  }
 
-    <title>User ## Version 2.0 </title>
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle at center, rgba(14, 22, 28, 0.94) 0%, rgba(3, 5, 7, 0.99) 100%);
+    z-index: 10;
+    padding: 30px;
+    text-align: center;
+  }
+  .hidden { display: none !important; }
 
-    <!-- Meta -->
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="SHS WebDev Tags and DIV's">
+  h1 {
+    font-size: 3rem;
+    letter-spacing: 6px;
+    color: #e63946;
+    text-shadow: 0 0 20px rgba(230, 57, 70, 0.6);
+    margin-bottom: 10px;
+  }
+  .subtitle {
+    color: #8d99ae;
+    font-size: 1rem;
+    letter-spacing: 3px;
+    margin-bottom: 24px;
+  }
+  .story-box {
+    max-width: 620px;
+    background: rgba(10, 15, 20, 0.85);
+    border: 1px solid #2b3a4a;
+    border-left: 4px solid #e63946;
+    padding: 18px;
+    margin-bottom: 24px;
+    line-height: 1.55;
+    font-size: 0.92rem;
+    color: #cbd5e1;
+    text-align: left;
+  }
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 24px;
+    background: rgba(15, 23, 30, 0.9);
+    border: 1px solid #1e293b;
+    padding: 16px 24px;
+    margin-bottom: 24px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+  }
+  .key {
+    background: #1e293b;
+    color: #38bdf8;
+    padding: 2px 7px;
+    border-radius: 3px;
+    border: 1px solid #334155;
+    font-weight: bold;
+  }
+  button {
+    background: #e63946;
+    color: #fff;
+    border: none;
+    padding: 14px 40px;
+    font-size: 1.1rem;
+    font-family: inherit;
+    font-weight: bold;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 0 20px rgba(230, 57, 70, 0.4);
+  }
+  button:hover {
+    background: #ff4d5a;
+    transform: scale(1.04);
+    box-shadow: 0 0 30px rgba(230, 57, 70, 0.8);
+  }
 
-    <!-- CSS -->
-    <link rel="stylesheet" href="style.css">
+  #hud {
+    position: absolute;
+    top: 15px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .hud-panel {
+    background: rgba(6, 10, 14, 0.85);
+    border: 1px solid #1e293b;
+    padding: 10px 16px;
+    border-radius: 4px;
+  }
+  .bar-wrap {
+    width: 140px;
+    height: 10px;
+    background: #1e293b;
+    margin-top: 5px;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  #batteryBar { width: 100%; height: 100%; background: #38bdf8; }
+  #staminaBar { width: 100%; height: 100%; background: #10b981; }
 
-    <style>
+  #noteModal {
+    position: absolute;
+    background: #f4ecd8;
+    color: #1c1917;
+    padding: 28px;
+    max-width: 460px;
+    border-radius: 3px;
+    box-shadow: 0 0 50px rgba(0,0,0,0.95);
+    z-index: 8;
+    text-align: left;
+    line-height: 1.6;
+    border: 2px solid #78716c;
+  }
+  #noteModal h3 { color: #991b1b; margin-bottom: 10px; border-bottom: 1px solid #a8a29e; padding-bottom: 5px; }
+  #noteModal button { background: #1c1917; color: #f4ecd8; padding: 8px 20px; font-size: 0.9rem; margin-top: 15px; box-shadow: none; }
 
-    </style>
+  #jumpscare {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    z-index: 50;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: shake 0.08s infinite;
+  }
+  @keyframes shake {
+    0% { transform: translate(8px, -8px) scale(1.05); }
+    25% { transform: translate(-10px, 6px) scale(1.1); }
+    50% { transform: translate(6px, 10px) scale(1.05); }
+    75% { transform: translate(-8px, -6px) scale(1.12); }
+    100% { transform: translate(0, 0) scale(1.05); }
+  }
+</style>
 </head>
-
 <body>
-    <main class="wideMargin">
 
-        <!-- Your 1st Heading-->
-        <h1>About Me</h1>
-        <div id="tags">
-            <p>
-                This is my first webpage! I was able to code all the HTML and CSS in order to make it.
-                Watch out world of web design here I come!
-            </p>
+  <!-- TITLE SCREEN -->
+  <div id="titleScreen" class="screen">
+    <h1>THE WHISPERING PINES</h1>
+    <div class="subtitle">BLACKWOOD FOREST • OCTOBER 1998</div>
+    <div class="story-box">
+      <strong>THE STORY:</strong><br>
+      Your younger brother Leo vanished three nights ago near Firewatch Tower 4. Local rangers called off the search at sundown, warning that <em>"the trees move when the fog rolls in."</em><br><br>
+      Armed only with a dying halogen flashlight, you entered the woods alone. Find all <strong>5 lost journal pages</strong> to uncover what took Leo—and escape before it finds you.
+    </div>
+    <div class="controls-grid">
+      <div><span class="key">W A S D</span> / <span class="key">ARROWS</span> Walk</div>
+      <div><span class="key">MOUSE</span> Aim Flashlight</div>
+      <div><span class="key">SHIFT</span> Sprint (Uses Stamina)</div>
+      <div><span class="key">F</span> Toggle Flashlight</div>
+      <div><span class="key">E</span> Read Note / Grab Item</div>
+      <div><span class="key">GOAL</span> Find 5 Pages & Escape</div>
+    </div>
+    <button id="startBtn">ENTER THE WOODS</button>
+  </div>
 
-            <h2>Heading Examples</h2>
+  <!-- GAME OVER / WIN SCREEN -->
+  <div id="endScreen" class="screen hidden">
+    <h1 id="endTitle">YOU DIED</h1>
+    <p id="endReason" class="subtitle" style="max-width: 550px; line-height: 1.6;"></p>
+    <button id="restartBtn">PLAY AGAIN</button>
+  </div>
 
-            <!-- Put your Headings ↓↓↓↓↓↓Below↓↓↓↓↓↓ here-->
+  <!-- JUMPSCARE SCREEN -->
+  <div id="jumpscare" class="hidden">
+    <svg width="650" height="650" viewBox="0 0 200 200">
+      <rect width="200" height="200" fill="#090000"/>
+      <path d="M40,30 Q100,5 160,30 Q185,100 150,175 Q100,195 50,175 Q15,100 40,30 Z" fill="#d6d3d1"/>
+      <path d="M55,65 Q75,55 85,75 Q70,90 55,65 Z" fill="#000"/>
+      <path d="M145,65 Q125,55 115,75 Q130,90 145,65 Z" fill="#000"/>
+      <circle cx="72" cy="72" r="4" fill="#ff0000"/>
+      <circle cx="128" cy="72" r="4" fill="#ff0000"/>
+      <path d="M65,115 Q100,95 135,115 Q145,165 100,175 Q55,165 65,115 Z" fill="#1a0000"/>
+      <path d="M70,115 L76,132 L82,113 L89,135 L96,112 L104,135 L111,113 L118,132 L125,115" fill="none" stroke="#e7e5e4" stroke-width="3"/>
+      <path d="M72,158 L80,140 L88,162 L98,138 L108,162 L118,140 L126,158" fill="none" stroke="#e7e5e4" stroke-width="3"/>
+    </svg>
+  </div>
 
-            <!-- Put your Headings ↑↑↑↑↑↑Above↑↑↑↑↑↑ here-->
+  <!-- NOTE READING MODAL -->
+  <div id="noteModal" class="hidden">
+    <h3 id="noteTitle">Page 1</h3>
+    <p id="noteText"></p>
+    <button id="closeNoteBtn">CLOSE PAGE [E]</button>
+  </div>
 
-            <h2>Examples of "Other" HTML elements</h2>
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-panel">
+      <div>PAGES FOUND: <strong id="pageCount" style="color:#e63946;">0 / 5</strong></div>
+      <div style="font-size: 0.8rem; color: #94a3b8; margin-top:4px;" id="promptText">Explore the dark woods...</div>
+    </div>
+    <div class="hud-panel" style="display:flex; gap: 20px;">
+      <div>
+        <div style="font-size: 0.75rem;">FLASHLIGHT [F]</div>
+        <div class="bar-wrap"><div id="batteryBar"></div></div>
+      </div>
+      <div>
+        <div style="font-size: 0.75rem;">STAMINA [SHIFT]</div>
+        <div class="bar-wrap"><div id="staminaBar"></div></div>
+      </div>
+    </div>
+  </div>
 
-            <!-- Put your 8 examples of other elements ↓↓↓↓↓↓Below↓↓↓↓↓↓ here-->
+  <canvas id="gameCanvas"></canvas>
 
-            <!-- Put your 8 examples of other elements ↑↑↑↑↑↑Above↑↑↑↑↑↑ here-->
-        </div>
-        <div id="banner">
-        </div>
-        <div id="face">
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
 
-        </div>
-    </main>
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
 
+// SAFE WEB AUDIO ENGINE
+let audioCtx = null;
+function initAudio() {
+  try {
+    if (!audioCtx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (AudioContext) audioCtx = new AudioContext();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+  } catch (e) {}
+}
 
-    <footer>
+function playTone(freq, type, duration, vol = 0.1) {
+  try {
+    initAudio();
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch (e) {}
+}
 
-        <p>
-            <center> Webpage made by <a href="#" target="_blank">[your name]</a></center>
-        </p>
+function triggerJumpscareSound() {
+  try {
+    initAudio();
+    if (!audioCtx) return;
+    for (let i = 0; i < 6; i++) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = i % 2 === 0 ? "sawtooth" : "square";
+      osc.frequency.setValueAtTime(120 + i * 190, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 1.1);
+      gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.1);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.1);
+    }
+  } catch (e) {}
+}
 
-    </footer>
-</body>
+// GAME VARIABLES
+let gameRunning = false;
+let noteOpen = false;
+const WORLD_SIZE = 2400;
 
-</html>
+const player = {
+  x: 1200,
+  y: 1200,
+  radius: 14,
+  speed: 2.8,
+  angle: 0,
+  flashlightOn: true,
+  battery: 100,
+  stamina: 100,
+  pages: 0
+};
+
+const monster = {
+  x: 300,
+  y: 300,
+  speed: 1.55,
+  active: false,
+  teleportTimer: 0
+};
+
+const storyNotes = [
+  {
+    title: "Page 1 — Leo's Backpack",
+    text: "Oct 14: My compass is spinning in circles. I dropped my radio by the creek. Something tall is standing between the pine trunks—it doesn't have a face, just long pale arms. If anyone finds this, DO NOT look at it for too long."
+  },
+  {
+    title: "Page 2 — Ranger's Warning",
+    text: "Entry 42: We boarded up Tower 4. The entity hunts by light and sound. When your flashlight flickers, turn it OFF and run. It stalks whoever collects Leo's trail."
+  },
+  {
+Use code with caution.
+title: "Page 3 — Scratched in Bark",
+text: "IT MIMICS VOICES. I heard Mom calling my name from the deep fog, so I ran toward her. It wasn't her. It was waiting in the dark with wide red eyes."
+},
+{
+title: "Page 4 — Torn Map",
+text: "I found the old cabin north of the clearing, but the door is locked from the outside. Only the golden extraction flare at the edge of the woods can signal the chopper. I'm heading south..."
+},
+{
+title: "Page 5 — Final Note",
+text: "It's right behind me. I can hear its teeth clicking. I'm leaving this last page so you know the truth—I'm sorry I went into the woods alone. RUN TO THE EXTRACTION BEACON!"
+}
+];
+let trees = [];
+let pages = [];
+let batteries = [];
+let exitGate = { x: 1200, y: 2250, active: false };
+const keys = {};
+let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+function initWorld() {
+trees = [];
+pages = [];
+batteries = [];
+player.x = 1200;
+player.y = 1200;
+player.flashlightOn = true;
+player.battery = 100;
+player.stamina = 100;
+player.pages = 0;
+monster.active = false;
+monster.speed = 1.55;
+monster.teleportTimer = 0;
+exitGate.active = false;
+document.getElementById("pageCount").innerText = "0 / 5";
+for (let i = 0; i < 240; i++) {
+let tx = Math.random() * WORLD_SIZE;
+let ty = Math.random() * WORLD_SIZE;
+if (Math.hypot(tx - player.x, ty - player.y) > 140) {
+trees.push({ x: tx, y: ty, radius: 22 + Math.random() * 14 });
+}
+}
+const noteCoords = [
+{ x: 900, y: 950 },
+{ x: 1650, y: 800 },
+{ x: 700, y: 1650 },
+{ x: 1750, y: 1650 },
+{ x: 1200, y: 500 }
+];
+noteCoords.forEach((pos, idx) => {
+pages.push({ x: pos.x, y: pos.y, collected: false, index: idx });
+});
+for (let i = 0; i < 8; i++) {
+batteries.push({
+x: 300 + Math.random() * (WORLD_SIZE - 600),
+y: 300 + Math.random() * (WORLD_SIZE - 600),
+collected: false
+});
+}
+}
+function startGame() {
+initAudio();
+document.getElementById("titleScreen").classList.add("hidden");
+document.getElementById("endScreen").classList.add("hidden");
+document.getElementById("hud").classList.remove("hidden");
+initWorld();
+gameRunning = true;
+playTone(90, "sine", 1.2, 0.15);
+requestAnimationFrame(gameLoop);
+}
+document.getElementById("startBtn").addEventListener("click", startGame);
+document.getElementById("restartBtn").addEventListener("click", startGame);
+document.getElementById("closeNoteBtn").addEventListener("click", closeNote);
+window.addEventListener("keydown", (e) => {
+keys[e.key.toLowerCase()] = true;
+if (e.key.toLowerCase() === "f" && gameRunning && !noteOpen) {
+player.flashlightOn = !player.flashlightOn;
+playTone(600, "square", 0.05, 0.08);
+}
+if (e.key.toLowerCase() === "e" && gameRunning) {
+if (noteOpen) {
+closeNote();
+} else {
+checkInteractions();
+}
+}
+});
+window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+window.addEventListener("mousemove", (e) => {
+mouse.x = e.clientX;
+mouse.y = e.clientY;
+});
+function checkInteractions() {
+for (let p of pages) {
+if (!p.collected && Math.hypot(player.x - p.x, player.y - p.y) < 60) {
+p.collected = true;
+player.pages++;
+document.getElementById("pageCount").innerText = ${player.pages} / 5;
+openNote(storyNotes[p.index]);
+playTone(320, "triangle", 0.25, 0.12);
+monster.active = true;
+monster.speed += 0.22;
+spawnMonsterNearPlayer(520);
+if (player.pages === 5) {
+exitGate.active = true;
+document.getElementById("promptText").innerHTML = "ALL PAGES FOUND! HEAD SOUTH TO THE GOLDEN BEACON!";
+}
+return;
+}
+}
+for (let b of batteries) {
+if (!b.collected && Math.hypot(player.x - b.x, player.y - b.y) < 55) {
+b.collected = true;
+player.battery = Math.min(100, player.battery + 45);
+playTone(520, "sine", 0.2, 0.1);
+}
+}
+}
+function openNote(note) {
+noteOpen = true;
+document.getElementById("noteTitle").innerText = note.title;
+document.getElementById("noteText").innerText = note.text;
+document.getElementById("noteModal").classList.remove("hidden");
+}
+function closeNote() {
+noteOpen = false;
+document.getElementById("noteModal").classList.add("hidden");
+}
+function spawnMonsterNearPlayer(dist) {
+const ang = Math.random() * Math.PI * 2;
+monster.x = Math.max(100, Math.min(WORLD_SIZE - 100, player.x + Math.cos(ang) * dist));
+monster.y = Math.max(100, Math.min(WORLD_SIZE - 100, player.y + Math.sin(ang) * dist));
+}
+function triggerJumpscare() {
+gameRunning = false;
+triggerJumpscareSound();
+document.getElementById("hud").classList.add("hidden");
+document.getElementById("jumpscare").classList.remove("hidden");
+setTimeout(() => {
+document.getElementById("jumpscare").classList.add("hidden");
+document.getElementById("endScreen").classList.remove("hidden");
+document.getElementById("endTitle").style.color = "#e63946";
+document.getElementById("endTitle").innerText = "IT FOUND YOU";
+document.getElementById("endReason").innerText = You collected ${player.pages} of 5 pages before the creature in Blackwood Forest claimed another victim.;
+}, 1300);
+}
+function triggerWin() {
+gameRunning = false;
+playTone(440, "triangle", 0.8, 0.15);
+document.getElementById("hud").classList.add("hidden");
+document.getElementById("endScreen").classList.remove("hidden");
+document.getElementById("endTitle").style.color = "#10b981";
+document.getElementById("endTitle").innerText = "YOU ESCAPED";
+document.getElementById("endReason").innerText = "With Leo's final journal pages in hand, you reached the rescue flare just as the helicopter spotlight broke through the canopy.";
+}
+function update() {
+if (!gameRunning || noteOpen) return;
+let dx = 0, dy = 0;
+if (keys["w"] || keys["arrowup"]) dy -= 1;
+if (keys["s"] || keys["arrowdown"]) dy += 1;
+if (keys["a"] || keys["arrowleft"]) dx -= 1;
+if (keys["d"] || keys["arrowright"]) dx += 1;
+let currentSpeed = player.speed;
+if (keys["shift"] && player.stamina > 0 && (dx !== 0 || dy !== 0)) {
+currentSpeed = player.speed * 1.65;
+player.stamina = Math.max(0, player.stamina - 0.45);
+} else {
+player.stamina = Math.min(100, player.stamina + 0.2);
+}
+if (dx !== 0 || dy !== 0) {
+const len = Math.hypot(dx, dy);
+dx = (dx / len) * currentSpeed;
+dy = (dy / len) * currentSpeed;
+let nextX = Math.max(30, Math.min(WORLD_SIZE - 30, player.x + dx));
+let nextY = Math.max(30, Math.min(WORLD_SIZE - 30, player.y + dy));
+let blocked = false;
+for (let t of trees) {
+if (Math.hypot(nextX - t.x, nextY - t.y) < player.radius + t.radius * 0.65) {
+blocked = true;
+break;
+}
+}
+if (!blocked) {
+player.x = nextX;
+player.y = nextY;
+}
+}
+player.angle = Math.atan2(mouse.y - canvas.height / 2, mouse.x - canvas.width / 2);
+if (player.flashlightOn && player.battery > 0) {
+player.battery = Math.max(0, player.battery - 0.035);
+if (player.battery === 0) player.flashlightOn = false;
+}
+document.getElementById("batteryBar").style.width = player.battery + "%";
+document.getElementById("staminaBar").style.width = player.stamina + "%";
+let nearItem = false;
+for (let p of pages) {
+if (!p.collected && Math.hypot(player.x - p.x, player.y - p.y) < 60) {
+document.getElementById("promptText").innerHTML = "Press [E] to read lost page";
+nearItem = true;
+}
+}
+for (let b of batteries) {
+if (!b.collected && Math.hypot(player.x - b.x, player.y - b.y) < 55) {
+document.getElementById("promptText").innerHTML = "Press [E] to grab battery";
+nearItem = true;
+}
+}
+if (!nearItem && player.pages < 5) {
+document.getElementById("promptText").innerText = "Follow the glowing pages in the dark...";
+}
+if (monster.active) {
+const mAngle = Math.atan2(player.y - monster.y, player.x - monster.x);
+const chaseSpeed = player.flashlightOn ? monster.speed * 1.15 : monster.speed * 0.75;
+monster.x += Math.cos(mAngle) * chaseSpeed;
+monster.y += Math.sin(mAngle) * chaseSpeed;
+const distToPlayer = Math.hypot(player.x - monster.x, player.y - monster.y);
+monster.teleportTimer++;
+if (distToPlayer > 950 && monster.teleportTimer > 300) {
+spawnMonsterNearPlayer(460);
+monster.teleportTimer = 0;
+playTone(65, "sawtooth", 0.4, 0.06);
+}
+if (distToPlayer < 28) {
+triggerJumpscare();
+}
+}
+if (exitGate.active && Math.hypot(player.x - exitGate.x, player.y - exitGate.y) < 70) {
+triggerWin();
+}
+}
+function draw() {
+ctx.fillStyle = "#06090d";
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.save();
+const camX = canvas.width / 2 - player.x;
+const camY = canvas.height / 2 - player.y;
+ctx.translate(camX, camY);
+ctx.strokeStyle = "#0d141c";
+ctx.lineWidth = 2;
+for (let x = 0; x <= WORLD_SIZE; x += 100) {
+ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_SIZE); ctx.stroke();
+}
+for (let y = 0; y <= WORLD_SIZE; y += 100) {
+ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_SIZE, y); ctx.stroke();
+}
+ctx.strokeStyle = "#7f1d1d";
+ctx.lineWidth = 8;
+ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+if (exitGate.active) {
+ctx.fillStyle = "rgba(250, 204, 21, 0.25)";
+ctx.beginPath();
+ctx.arc(exitGate.x, exitGate.y, 65, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = "#facc15";
+ctx.font = "bold 16px Courier New";
+ctx.fillText("EXTRACTION FLARE", exitGate.x - 75, exitGate.y - 75);
+}
+for (let p of pages) {
+if (!p.collected) {
+ctx.fillStyle = "#fef3c7";
+ctx.shadowColor = "#38bdf8";
+ctx.shadowBlur = 15;
+ctx.fillRect(p.x - 10, p.y - 13, 20, 26);
+ctx.shadowBlur = 0;
+}
+}
+for (let b of batteries) {
+if (!b.collected) {
+ctx.fillStyle = "#10b981";
+ctx.fillRect(b.x - 7, b.y - 10, 14, 20);
+ctx.fillStyle = "#d1fae5";
+ctx.fillRect(b.x - 3, b.y - 13, 6, 3);
+}
+}
+if (monster.active) {
+ctx.fillStyle = "#09090b";
+ctx.beginPath();
+ctx.arc(monster.x, monster.y, 18, 0, Math.PI * 2);
+ctx.fill();
+ctx.fillStyle = "#ef4444";
+ctx.shadowColor = "#ef4444";
+ctx.shadowBlur = 12;
+ctx.beginPath();
+ctx.arc(monster.x - 5, monster.y - 4, 3, 0, Math.PI * 2);
+ctx.arc(monster.x + 5, monster.y - 4, 3, 0, Math.PI * 2);
+ctx.fill();
+ctx.shadowBlur = 0;
+}
+ctx.fillStyle = "#38bdf8";
+ctx.beginPath();
+ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+ctx.fill();
+for (let t of trees) {
+ctx.fillStyle = "#0b1915";
+ctx.beginPath();
+ctx.arc(t.x, t.y, t.radius, 0, Math.PI * 2);
+ctx.fill();
+ctx.strokeStyle = "#132a23";
+ctx.lineWidth = 3;
+ctx.stroke();
+}
+ctx.restore();
+const darkCanvas = document.createElement("canvas");
+darkCanvas.width = canvas.width;
+darkCanvas.height = canvas.height;
+const dCtx = darkCanvas.getContext("2d");
+dCtx.fillStyle = "rgba(2, 4, 7, 0.96)";
+dCtx.fillRect(0, 0, canvas.width, canvas.height);
+dCtx.globalCompositeOperation = "destination-out";
+const ambient = dCtx.createRadialGradient(
+canvas.width / 2, canvas.height / 2, 10,
+canvas.width / 2, canvas.height / 2, 75
+);
+ambient.addColorStop(0, "rgba(0,0,0,1)");
+ambient.addColorStop(1, "rgba(0,0,0,0)");
+dCtx.fillStyle = ambient;
+dCtx.beginPath();
+dCtx.arc(canvas.width / 2, canvas.height / 2, 75, 0, Math.PI * 2);
+dCtx.fill();
+const distToMonster = monster.active ? Math.hypot(player.x - monster.x, player.y - monster.y) : 999;
+const flicker = (player.battery < 20 || distToMonster < 240) && Math.random() < 0.25;
+if (player.flashlightOn && player.battery > 0 && !flicker) {
+const beamRange = 440;
+const spread = 0.44;
+const grad = dCtx.createRadialGradient(
+canvas.width / 2, canvas.height / 2, 15,
+canvas.width / 2, canvas.height / 2, beamRange
+);
+grad.addColorStop(0, "rgba(0,0,0,1)");
+grad.addColorStop(0.7, "rgba(0,0,0,0.75)");
+grad.addColorStop(1, "rgba(0,0,0,0)");
+dCtx.fillStyle = grad;
+dCtx.beginPath();
+dCtx.moveTo(canvas.width / 2, canvas.height / 2);
+dCtx.arc(canvas.width / 2, canvas.height / 2, beamRange, player.angle - spread, player.angle + spread);
+dCtx.closePath();
+dCtx.fill();
+}
+ctx.drawImage(darkCanvas, 0, 0);
+}
+function gameLoop() {
+update();
+draw();
+if (gameRunning) requestAnimationFrame(gameLoop);
+}
